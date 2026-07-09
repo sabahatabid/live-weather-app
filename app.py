@@ -6,12 +6,13 @@ from dotenv import load_dotenv
 load_dotenv()  # loads .env
 
 API_KEY = os.getenv("OPENWEATHER_API_KEY")
-if not API_KEY:
-    raise RuntimeError("Please set OPENWEATHER_API_KEY in your .env file")
 
 BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
 
-app = Flask(__name__, static_folder="static", template_folder="templates")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__,
+            static_folder=os.path.join(BASE_DIR, "static"),
+            template_folder=os.path.join(BASE_DIR, "templates"))
 
 @app.route("/")
 def index():
@@ -19,6 +20,9 @@ def index():
 
 @app.route("/weather")
 def get_weather():
+    if not API_KEY:
+        return jsonify({"error": "Server configuration error: API key not set"}), 500
+
     city = request.args.get("city")
     if not city:
         return jsonify({"error":"Missing 'city' parameter"}), 400
