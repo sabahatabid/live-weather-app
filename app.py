@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  # loads .env
 
-API_KEY = os.getenv("OPENWEATHER_API_KEY")
+API_KEY = os.getenv("OPENWEATHER_API_KEY", "").strip().strip('"').strip("'")
 
 BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
 
@@ -39,6 +39,11 @@ def get_weather():
         return jsonify({"error":"Failed to reach weather service", "details": str(e)}), 502
 
     if resp.status_code != 200:
+        if resp.status_code == 401:
+            return jsonify({
+                "error": "Weather service configuration error",
+                "details": "OPENWEATHER_API_KEY is invalid for this deployment"
+            }), 500
         # forward the message (city not found, etc.)
         try:
             data = resp.json()
